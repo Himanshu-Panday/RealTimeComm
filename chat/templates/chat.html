@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Realtime Chat</title>
+</head>
+<body>
+    <h1>Realtime Chat</h1>
+
+    <textarea id="messages" cols="50" rows="10" readonly></textarea><br>
+
+
+<script>
+    const socket = new WebSocket('ws://' + window.location.host + '/ws/chat/');
+
+    socket.onopen = function() {
+        console.log("WebSocket connected!");
+    };
+
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        const messages = document.getElementById("messages");
+        messages.innerHTML += `${data.message}`;
+    };
+
+    function sendMessage() {
+        let input = document.getElementById("messageInput");
+        socket.send(JSON.stringify({ "message": input.value }));
+        input.value = "";
+    }
+</script>
+
+<h3>Chat</h3>
+<div id="messages"></div>
+<input id="messageInput" type="text">
+<button onclick="sendMessage()">Send</button>
+
+</body>
+</html>
